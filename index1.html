@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Suba Escala Inteligente 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══ RESET & ROOT ══ */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#CC0000;--dred:#8B0000;--vdred:#4A0000;--black:#1A0000;
+  --gold:#FFC000;--gold2:#E8A000;
+  --white:#fff;--light:#F4F4F4;--gray:#DDD;
+  --text:#1A1A1A;--muted:#666;
+  --H:'Oswald',sans-serif;--B:'Source Sans 3',sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#0A0A0A;font-family:var(--B)}
+
+/* ══ DECK ══ */
+#deck{position:relative;width:100%;height:100%;perspective:1200px}
+
+/* ══ SLIDE BASE ══ */
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  background:#F2F2F2;
+  opacity:0;pointer-events:none;
+  transform:translateX(60px) scale(.97);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+  overflow:hidden;
+}
+.slide.active{opacity:1;pointer-events:all;transform:none}
+.slide.exit{opacity:0;transform:translateX(-60px) scale(.97)}
+
+/* ══ ANIMATED BG PATTERN ══ */
+.bg-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(204,0,0,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(204,0,0,.035) 1px,transparent 1px);
+  background-size:40px 40px;
+  animation:bgScroll 40s linear infinite;
+}
+@keyframes bgScroll{to{background-position:40px 40px}}
+
+.bg-glow{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 80% 50%,rgba(204,0,0,.06),transparent);
+  pointer-events:none;
+}
+
+/* ══ DECO TRIANGLES ══ */
+.deco{position:absolute;top:0;right:0;width:110px;height:100%;pointer-events:none;z-index:1}
+.deco::before{
+  content:'';position:absolute;top:0;right:0;
+  width:0;height:0;
+  border:110px solid transparent;
+  border-top-color:var(--red);
+  border-right-color:var(--red);
+}
+.deco::after{
+  content:'';position:absolute;bottom:0;right:0;
+  width:0;height:0;
+  border:100px solid transparent;
+  border-bottom-color:var(--dred);
+  border-right-color:var(--dred);
+}
+
+/* ══ TOP STRIPE ══ */
+.top-stripe{
+  height:5px;
+  background:linear-gradient(90deg,var(--red),var(--dred),var(--vdred),var(--gold),var(--red));
+  background-size:400% 100%;
+  animation:stripeFlow 6s linear infinite;
+  flex-shrink:0;
+  position:relative;z-index:3;
+}
+@keyframes stripeFlow{0%{background-position:0%}100%{background-position:400%}}
+
+/* ══ SLIDE TITLE ══ */
+.slide-title{
+  font-family:var(--H);font-weight:700;
+  font-size:clamp(16px,2.2vw,28px);
+  color:var(--red);text-transform:uppercase;
+  letter-spacing:.5px;text-align:center;
+  padding:14px 100px 10px;
+  position:relative;z-index:2;
+  flex-shrink:0;
+}
+.slide-title::after{
+  content:'';display:block;width:60px;height:3px;
+  background:linear-gradient(90deg,var(--red),var(--gold));
+  margin:6px auto 0;border-radius:2px;
+}
+
+/* ══ CONTENT AREA ══ */
+.content{
+  position:relative;z-index:2;
+  flex:1;display:flex;flex-direction:column;
+  padding:0 20px 16px;overflow:hidden;
+}
+
+/* ══ ENTRANCE ANIMATIONS ══ */
+.anim-up{
+  opacity:0;transform:translateY(24px);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.slide.active .anim-up{opacity:1;transform:none}
+.slide.active .anim-up:nth-child(1){transition-delay:.05s}
+.slide.active .anim-up:nth-child(2){transition-delay:.12s}
+.slide.active .anim-up:nth-child(3){transition-delay:.19s}
+.slide.active .anim-up:nth-child(4){transition-delay:.26s}
+.slide.active .anim-up:nth-child(5){transition-delay:.33s}
+.slide.active .anim-up:nth-child(6){transition-delay:.40s}
+.slide.active .anim-up:nth-child(7){transition-delay:.47s}
+.slide.active .anim-up:nth-child(8){transition-delay:.54s}
+.slide.active .anim-up:nth-child(9){transition-delay:.61s}
+
+/* ══ BANNER ══ */
+.banner{
+  border-radius:4px;padding:7px 14px;
+  font-family:var(--H);font-size:clamp(9px,1vw,12px);
+  font-weight:600;letter-spacing:.3px;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;margin-bottom:10px;flex-shrink:0;
+}
+.banner.red{background:linear-gradient(135deg,var(--red),var(--dred));color:#fff;box-shadow:0 3px 12px rgba(204,0,0,.3)}
+.banner.dred{background:linear-gradient(135deg,var(--dred),var(--vdred));color:#fff;box-shadow:0 3px 12px rgba(139,0,0,.3)}
+.banner.light{background:#fff;color:var(--muted);border:1px solid var(--gray);font-weight:400}
+.banner.warn{background:linear-gradient(135deg,#8B0000,#4A0000);color:#fff;box-shadow:0 3px 12px rgba(139,0,0,.4)}
+
+/* ══ CARD ══ */
+.card{
+  background:#fff;border-radius:6px;overflow:hidden;
+  box-shadow:0 2px 12px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.05);
+  border:1px solid rgba(0,0,0,.06);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease);
+  position:relative;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.card-hd{
+  padding:8px 12px;
+  font-family:var(--H);font-weight:700;
+  font-size:clamp(10px,1.1vw,13px);
+  color:#fff;text-transform:uppercase;
+  letter-spacing:.3px;line-height:1.2;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.card-hd.r{background:linear-gradient(135deg,var(--red),var(--dred))}
+.card-hd.d{background:linear-gradient(135deg,var(--dred),var(--vdred))}
+.card-hd.v{background:linear-gradient(135deg,var(--vdred),#300000)}
+.card-body{padding:10px 12px;font-size:clamp(9px,.93vw,12px);color:var(--text);line-height:1.45}
+.card-body b,.card-body strong{color:var(--dred)}
+.accent{position:absolute;left:0;top:0;bottom:0;width:4px}
+.accent.r{background:linear-gradient(180deg,var(--red),var(--dred))}
+.accent.d{background:linear-gradient(180deg,var(--dred),var(--vdred))}
+
+/* ══ STAT BOX ══ */
+.stat{
+  border-radius:6px;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px 6px;
+  position:relative;overflow:hidden;
+}
+.stat::before{
+  content:'';position:absolute;top:-40%;right:-20%;
+  width:120%;height:120%;
+  background:radial-gradient(circle,rgba(255,255,255,.12),transparent 60%);
+  pointer-events:none;
+}
+.stat.r{background:linear-gradient(135deg,var(--red),var(--dred));box-shadow:0 4px 16px rgba(204,0,0,.35)}
+.stat.d{background:linear-gradient(135deg,var(--dred),var(--vdred));box-shadow:0 4px 16px rgba(139,0,0,.35)}
+.stat-n{
+  font-family:var(--H);font-weight:700;
+  font-size:clamp(24px,4.5vw,52px);
+  line-height:1;letter-spacing:-1px;
+}
+.stat-l{font-size:clamp(9px,.85vw,11px);margin-top:5px;opacity:.9;text-align:center;padding:0 4px;font-family:var(--H);font-weight:300;letter-spacing:.3px}
+
+/* ══ CODE CHIP ══ */
+.chip{
+  display:inline-block;background:linear-gradient(135deg,var(--red),var(--dred));
+  color:#fff;padding:2px 8px;border-radius:3px;
+  font-family:var(--H);font-size:10px;font-weight:700;
+  box-shadow:0 2px 6px rgba(204,0,0,.3);
+}
+
+/* ══ BADGE ══ */
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:3px 9px;border-radius:20px;
+  font-family:var(--H);font-size:11px;font-weight:700;
+}
+.badge.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#333;box-shadow:0 2px 8px rgba(255,192,0,.4)}
+.badge.red{background:var(--red);color:#fff}
+
+/* ══ HITO ══ */
+.hito{
+  background:#fff;border-radius:6px;overflow:hidden;
+  box-shadow:0 2px 12px rgba(0,0,0,.08);
+  border:1px solid rgba(0,0,0,.06);
+  display:flex;flex-direction:column;
+}
+.hito-hd{
+  padding:10px 6px 8px;text-align:center;
+  background:linear-gradient(135deg,var(--red),var(--dred));
+  flex-shrink:0;
+}
+.hito-hd.d{background:linear-gradient(135deg,var(--dred),var(--vdred))}
+.hito-num{font-family:var(--H);font-weight:700;font-size:clamp(16px,2vw,24px);color:#fff;line-height:1}
+.hito-sub{font-family:var(--H);font-size:clamp(8px,.75vw,10px);color:#ffbbbb;letter-spacing:.3px;text-transform:uppercase;margin-top:2px}
+.hito-body{padding:8px;font-size:clamp(8px,.82vw,11px);color:var(--text);line-height:1.4;flex:1}
+
+/* ══ PROGRESS BAR ══ */
+.bar-wrap{height:24px;background:#E8E8E8;border-radius:3px;overflow:hidden;position:relative}
+.bar-fill{
+  height:100%;border-radius:3px;width:0;
+  display:flex;align-items:center;padding-left:8px;
+  transition:width 1.2s var(--ease);
+  position:relative;
+}
+.bar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.2),transparent)}
+.bar-fill span{font-family:var(--H);font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.slide.active .bar-fill{width:var(--w)}
+
+/* ══ GRIDS ══ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.row{display:flex;gap:10px}.col{flex:1;display:flex;flex-direction:column;gap:8px}
+
+/* ══ NAV ══ */
+#nav{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;z-index:9999;
+  background:rgba(10,0,0,.75);border-radius:32px;
+  padding:8px 18px;backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.1);
+}
+.nbtn{
+  background:none;border:1.5px solid rgba(255,255,255,.35);color:#fff;
+  width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+  transition:.2s;font-family:inherit;
+}
+.nbtn:hover{background:var(--red);border-color:var(--red);transform:scale(1.1)}
+#counter{color:#fff;font-family:var(--H);font-size:13px;letter-spacing:1px;min-width:56px;text-align:center}
+.dots{display:flex;gap:4px;align-items:center;max-width:180px;flex-wrap:wrap;justify-content:center}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:rgba(255,255,255,.25);cursor:pointer;
+  transition:.3s var(--ease);flex-shrink:0;
+}
+.dot.on{background:var(--red);width:20px;border-radius:3px}
+.dot:hover{background:rgba(255,255,255,.5)}
+#fullbtn{color:rgba(255,255,255,.5);background:none;border:none;cursor:pointer;font-size:15px;padding:4px;transition:.2s}
+#fullbtn:hover{color:#fff}
+
+/* ══ PROGRESS BAR TOP ══ */
+#progress{
+  position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--red),var(--gold));
+  z-index:9999;transition:width .4s var(--ease);
+  box-shadow:0 0 8px rgba(255,192,0,.6);
+}
+
+/* ══ KEY HINT ══ */
+#hint{
+  position:fixed;top:16px;right:16px;z-index:9998;
+  font-family:var(--H);font-size:10px;color:rgba(255,255,255,.4);
+  letter-spacing:1px;text-transform:uppercase;
+  animation:fadeHint 4s ease forwards;
+}
+@keyframes fadeHint{0%,60%{opacity:1}100%{opacity:0;pointer-events:none}}
+
+/* ══════════════════════════════════════
+   SLIDES ESPECÍFICOS
+══════════════════════════════════════ */
+
+/* S1 PORTADA */
+#s1{background:var(--vdred)}
+#s1 .bg-grid{background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px)}
+#s1 .deco::before{border-top-color:#300000;border-right-color:#300000}
+#s1 .deco::after{border-bottom-color:#200000;border-right-color:#200000}
+#s1 .top-stripe{background:linear-gradient(90deg,var(--gold),var(--red),var(--gold));background-size:400% 100%}
+
+.p-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 64px 0 56px}
+.p-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  color:var(--gold);font-family:var(--H);font-size:11px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:2px;
+  margin-bottom:22px;width:fit-content;
+  backdrop-filter:blur(4px);
+}
+.p-tag::before{content:'';width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.p-title{
+  font-family:var(--H);font-weight:700;
+  font-size:clamp(38px,7vw,80px);
+  color:#fff;line-height:.95;text-transform:uppercase;
+  letter-spacing:-2px;margin-bottom:10px;
+}
+.p-title .line2{color:var(--gold)}
+.p-sub{
+  font-family:var(--H);font-weight:300;
+  font-size:clamp(13px,1.8vw,22px);
+  color:rgba(255,255,255,.75);letter-spacing:.5px;margin-bottom:28px;
+}
+.p-desc{font-size:clamp(11px,1.2vw,15px);color:rgba(255,255,255,.6);max-width:600px;line-height:1.7;margin-bottom:32px}
+.p-pills{display:flex;flex-wrap:wrap;gap:8px}
+.p-pill{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  color:#fff;font-family:var(--H);font-size:12px;
+  padding:6px 16px;border-radius:3px;letter-spacing:.5px;
+  backdrop-filter:blur(4px);transition:.2s;
+}
+.p-pill:hover{background:rgba(204,0,0,.4);border-color:var(--red)}
+.p-pill b{color:var(--gold)}
+.p-logo{
+  position:absolute;bottom:22px;right:128px;
+  color:rgba(255,255,255,.3);font-family:var(--H);font-size:9px;
+  letter-spacing:2px;text-transform:uppercase;text-align:right;line-height:1.9;z-index:2;
+}
+
+/* Floating circles S1 */
+.float-circle{
+  position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.08);
+  pointer-events:none;animation:floatRot linear infinite;
+}
+@keyframes floatRot{to{transform:rotate(360deg)}}
+
+/* S18 CIERRE */
+#s18{background:var(--vdred)}
+#s18 .bg-grid{background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px)}
+.c-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.c-word{
+  font-family:var(--H);font-weight:700;
+  font-size:clamp(64px,14vw,140px);
+  color:#fff;text-transform:uppercase;letter-spacing:-3px;line-height:1;
+  text-shadow:0 0 80px rgba(204,0,0,.5);
+  animation:glowText 3s ease-in-out infinite alternate;
+}
+@keyframes glowText{from{text-shadow:0 0 40px rgba(204,0,0,.3)}to{text-shadow:0 0 80px rgba(204,0,0,.7),0 0 120px rgba(255,192,0,.2)}}
+.c-sub{font-family:var(--H);font-size:clamp(12px,1.6vw,18px);color:var(--gold);letter-spacing:4px;text-transform:uppercase;opacity:.9}
+.c-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.c-chip{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  color:#fff;font-family:var(--H);font-size:11px;
+  padding:7px 18px;border-radius:2px;letter-spacing:.5px;
+}
+
+/* TOC */
+.toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}
+.toc-item{
+  display:flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid rgba(0,0,0,.07);
+  border-radius:5px;padding:8px 12px;
+  box-shadow:0 1px 6px rgba(0,0,0,.04);
+  transition:.2s;
+  opacity:0;transform:translateX(-16px);
+}
+.slide.active .toc-item{opacity:1;transform:none;transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.slide.active .toc-item:nth-child(odd){transition-delay:calc(var(--i)*.06s)}
+.slide.active .toc-item:nth-child(even){transition-delay:calc(var(--i)*.06s + .03s)}
+.toc-num{font-family:var(--H);font-weight:700;font-size:20px;color:var(--red);min-width:30px;line-height:1}
+.toc-text{font-family:var(--H);font-size:clamp(10px,1.05vw,13px);color:var(--text);font-weight:600;text-transform:uppercase;letter-spacing:.2px;line-height:1.2}
+
+/* Body text */
+.bmd{font-size:clamp(9.5px,.93vw,12px);color:var(--text);line-height:1.45}
+.bsm{font-size:clamp(8.5px,.85vw,11px);color:var(--muted);line-height:1.4}
+.bsm.italic{font-style:italic}
+.label{font-family:var(--H);font-size:clamp(9px,.95vw,11px);font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:.5px}
+
+/* Divider */
+hr.slim{border:none;border-top:1px solid var(--gray);margin:6px 0}
+
+/* dot item */
+.di{display:flex;gap:7px;align-items:flex-start;padding:4px 0;border-bottom:1px solid #F0F0F0}
+.di:last-child{border:none}
+.di-dot{min-width:7px;height:7px;border-radius:50%;margin-top:3px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="hint">← → Navegar · F Pantalla</div>
+<div id="deck">
+
+<!-- ══════ S1 PORTADA ══════ -->
+<div class="slide" id="s1">
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <!-- floating decorative circles -->
+  <div class="float-circle" style="width:500px;height:500px;top:-150px;right:-100px;animation-duration:60s"></div>
+  <div class="float-circle" style="width:300px;height:300px;bottom:-80px;left:30%;animation-duration:40s;border-color:rgba(255,192,0,.06)"></div>
+  <div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="p-inner">
+    <div class="p-tag">FDL Suba · Proyecto 2534 · Vigencia 2026</div>
+    <div class="p-title">SUBA ESCALA<br><span class="line2">INTELIGENTE</span></div>
+    <div class="p-sub">Laboratorio de Tracción Comercial y Analítica Territorial</div>
+    <div class="p-desc">Ruta integral de fortalecimiento empresarial con enfoque territorial urbano–rural para 170 unidades productivas de la Localidad de Suba.</div>
+    <div class="p-pills">
+      <div class="p-pill"><b>$2.075.586.000</b> Presupuesto</div>
+      <div class="p-pill"><b>170</b> Unidades Productivas</div>
+      <div class="p-pill"><b>10 meses</b> Ejecución</div>
+      <div class="p-pill"><b>$6.500.000</b> c/UP capitalización</div>
+    </div>
+  </div>
+  <div class="p-logo">Alcaldía Local de Suba<br>Fondo de Desarrollo Local<br>Bogotá D.C. · 2026</div>
+</div>
+
+<!-- ══════ S2 CONTENIDO ══════ -->
+<div class="slide" id="s2">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">Contenido</div>
+  <div class="content">
+    <div class="toc-grid">
+      <div class="toc-item" style="--i:1"><div class="toc-num">01</div><div class="toc-text">Contexto y Alineación Estratégica</div></div>
+      <div class="toc-item" style="--i:2"><div class="toc-num">02</div><div class="toc-text">Objeto y Objetivos del Proyecto</div></div>
+      <div class="toc-item" style="--i:3"><div class="toc-num">03</div><div class="toc-text">Población Objetivo y Presupuesto</div></div>
+      <div class="toc-item" style="--i:4"><div class="toc-num">04</div><div class="toc-text">Requisitos Habilitantes Financieros</div></div>
+      <div class="toc-item" style="--i:5"><div class="toc-num">05</div><div class="toc-text">Requisitos Habilitantes Técnicos</div></div>
+      <div class="toc-item" style="--i:6"><div class="toc-num">06</div><div class="toc-text">Estructura del Proyecto</div></div>
+      <div class="toc-item" style="--i:7"><div class="toc-num">07</div><div class="toc-text">Diagnóstico – Pasaporte 360</div></div>
+      <div class="toc-item" style="--i:8"><div class="toc-num">08</div><div class="toc-text">Formación Aplicada – Ruta Urbana</div></div>
+      <div class="toc-item" style="--i:9"><div class="toc-num">09</div><div class="toc-text">Escuela Campesina – Formación Rural</div></div>
+      <div class="toc-item" style="--i:10"><div class="toc-num">10</div><div class="toc-text">Capitalización en Especie – 5 Hitos</div></div>
+      <div class="toc-item" style="--i:11"><div class="toc-num">11</div><div class="toc-text">Activación Comercial y Validación</div></div>
+      <div class="toc-item" style="--i:12"><div class="toc-num">12</div><div class="toc-text">Tablero de Inteligencia Económica</div></div>
+      <div class="toc-item" style="--i:13"><div class="toc-num">13</div><div class="toc-text">Recurso Humano Requerido</div></div>
+      <div class="toc-item" style="--i:14"><div class="toc-num">14</div><div class="toc-text">Resultados Esperados e Indicadores</div></div>
+      <div class="toc-item" style="--i:15"><div class="toc-num">15</div><div class="toc-text">Factores Ponderables Adicionales</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S3 CONTEXTO ══════ -->
+<div class="slide" id="s3">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">1. Contexto y Alineación Estratégica</div>
+  <div class="content">
+    <div class="g4 anim-up" style="flex:1">
+      <div class="card"><div class="card-hd r">PDL 2025–2028<br><small style="font-weight:300;opacity:.8">Confiando en su Veci</small></div><div class="card-body"><div class="label" style="margin-bottom:5px">Suba confía en su potencial</div><p class="bmd">Obj. 3 · Programa 20: Promoción del Emprendimiento Formal, Equitativo e Incluyente.</p><p class="bmd" style="margin-top:5px"><strong>Meta PDL:</strong> 500 MiPymes 2025–2028</p><p class="bmd"><strong>Vigencia 2026:</strong> 150 urbanas + 20 rurales</p></div></div>
+      <div class="card"><div class="card-hd d">PDD 2024–2027<br><small style="font-weight:300;opacity:.8">Bogotá Camina Segura</small></div><div class="card-body"><div class="label" style="margin-bottom:5px">Inclusión económica</div><p class="bmd">Eje: Inclusión económica y trabajo digno · Comp. 2.2: Economías populares y de cuidado.</p><p class="bmd" style="margin-top:5px">Inserción laboral · empleabilidad · Articulación SDDE · Sist. Distrital de Cualificaciones.</p></div></div>
+      <div class="card"><div class="card-hd v">Política Pública<br><small style="font-weight:300;opacity:.8">Acuerdo 789/2020</small></div><div class="card-body"><div class="label" style="margin-bottom:5px">Desarrollo Económico</div><p class="bmd">Sostenibilidad, equidad territorial y articulación interinstitucional para el fortalecimiento MiPymes.</p><p class="bmd" style="margin-top:5px">Modelo: financiación + formación + formalización + asistencia.</p></div></div>
+      <div class="card"><div class="card-hd r" style="background:linear-gradient(135deg,#B0000C,#6B0000)">Pres. Participativos<br><small style="font-weight:300;opacity:.8">Vigencia 2026</small></div><div class="card-body"><div class="label" style="margin-bottom:5px">Hecho en Chorrillos</div><p class="bmd">Articulación ULDER y Gerencias Solución Torca. Atención diferencial territorio rural Suba.</p><p class="bmd" style="margin-top:5px">Sectores: Chorrillos y Guaymaral · Sala SUBATIC Km. 7.</p></div></div>
+    </div>
+    <div class="banner light anim-up" style="margin-top:8px">Decreto 878/2023 · Articulación SDDE · ULDER · Sistema Distrital de Cualificaciones · Secretaría de Gobierno</div>
+  </div>
+</div>
+
+<!-- ══════ S4 OBJETO ══════ -->
+<div class="slide" id="s4">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">2. Objeto y Objetivos del Proyecto</div>
+  <div class="content">
+    <div class="banner dred anim-up"><strong style="color:var(--gold)">OBJETO:</strong>&nbsp; Prestar servicios integrales para la implementación y ejecución de una ruta de fortalecimiento empresarial y capitalización dirigido a unidades productivas urbanas y rurales de la Localidad de Suba.</div>
+    <div class="g3 anim-up" style="flex:1">
+      <div class="card" style="padding-left:4px"><div class="accent r"></div><div style="padding:8px 10px 8px 14px"><div class="label">01 · Diagnóstico Técnico</div><p class="bmd" style="margin-top:4px">Pasaporte Empresarial 360 para clasificar nivel de madurez. Diagnóstico socio-productivo diferenciado para entorno rural.</p></div></div>
+      <div class="card" style="padding-left:4px"><div class="accent d"></div><div style="padding:8px 10px 8px 14px"><div class="label">02 · Ruta de Fortalecimiento</div><p class="bmd" style="margin-top:4px">Intervención progresiva para cierre de brechas en gestión, productividad, comercialización, finanzas y formalización.</p></div></div>
+      <div class="card" style="padding-left:4px"><div class="accent r"></div><div style="padding:8px 10px 8px 14px"><div class="label">03 · Validación Comercial</div><p class="bmd" style="margin-top:4px">Pilotos comerciales, pruebas de canal y evidencias verificables de tracción en 4 ruedas de negocios y 2 ferias campesinas.</p></div></div>
+      <div class="card" style="padding-left:4px"><div class="accent d"></div><div style="padding:8px 10px 8px 14px"><div class="label">04 · Capitalización en Especie</div><p class="bmd" style="margin-top:4px"><strong>$6.500.000</strong> por beneficiario, no reembolsable, condicionada al cumplimiento de 5 hitos técnicos y documentales.</p></div></div>
+      <div class="card" style="padding-left:4px"><div class="accent r"></div><div style="padding:8px 10px 8px 14px"><div class="label">05 · Atención Rural Diferencial</div><p class="bmd" style="margin-top:4px">Escuela Campesina (52h) adaptada a 20 unidades productivas rurales de Chorrillos y Guaymaral.</p></div></div>
+      <div class="card" style="padding-left:4px"><div class="accent d"></div><div style="padding:8px 10px 8px 14px"><div class="label">06 · Analítica Territorial</div><p class="bmd" style="margin-top:4px">Tablero Local de Inteligencia Económica para monitorear cohortes, brechas, resultados y oportunidades de política pública.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S5 PRESUPUESTO ══════ -->
+<div class="slide" id="s5">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">3. Población Objetivo y Presupuesto</div>
+  <div class="content">
+    <div class="g5 anim-up" style="margin-bottom:10px">
+      <div class="stat r" style="padding:14px 6px"><div class="stat-n counter" data-target="170" data-suffix="">0</div><div class="stat-l">UP Total</div></div>
+      <div class="stat d" style="padding:14px 6px"><div class="stat-n counter" data-target="150" data-suffix="">0</div><div class="stat-l">UP Urbanas</div></div>
+      <div class="stat r" style="padding:14px 6px"><div class="stat-n counter" data-target="20" data-suffix="">0</div><div class="stat-l">UP Rurales</div></div>
+      <div class="stat d" style="padding:14px 6px"><div class="stat-n counter" data-target="500" data-suffix="">0</div><div class="stat-l">Inscritas</div></div>
+      <div class="stat r" style="padding:14px 6px"><div class="stat-n counter" data-target="10" data-suffix="">0</div><div class="stat-l">Meses</div></div>
+    </div>
+    <div class="banner red anim-up">PRESUPUESTO TOTAL: $2.075.586.000 &nbsp;|&nbsp; Urbano: $1.629.464.000 &nbsp;|&nbsp; Rural: $446.122.000</div>
+    <div style="display:flex;flex-direction:column;gap:8px;flex:1" class="anim-up">
+      <div class="card" style="padding-left:4px">
+        <div class="accent r"></div>
+        <div style="padding:9px 12px 9px 14px;display:flex;align-items:center;gap:12px">
+          <div style="flex:1"><div class="label" style="margin-bottom:4px">Incentivos en especie — 170 UP × $6.500.000</div><div class="bar-wrap"><div class="bar-fill" style="--w:55.25%;background:linear-gradient(90deg,var(--red),var(--dred))"><span>55,25%</span></div></div></div>
+          <div style="font-family:var(--H);font-weight:700;font-size:clamp(13px,1.5vw,18px);color:var(--red);text-align:right;min-width:150px">$1.146.761.265</div>
+        </div>
+      </div>
+      <div class="card" style="padding-left:4px">
+        <div class="accent d"></div>
+        <div style="padding:9px 12px 9px 14px;display:flex;align-items:center;gap:12px">
+          <div style="flex:1"><div class="label" style="margin-bottom:4px">Operación técnica, logística y acompañamiento especializado</div><div class="bar-wrap"><div class="bar-fill" style="--w:33.5%;background:linear-gradient(90deg,var(--dred),var(--vdred))"><span>33,50%</span></div></div></div>
+          <div style="font-family:var(--H);font-weight:700;font-size:clamp(13px,1.5vw,18px);color:var(--dred);text-align:right;min-width:150px">$695.321.310</div>
+        </div>
+      </div>
+      <div class="card" style="padding-left:4px">
+        <div class="accent" style="background:linear-gradient(180deg,var(--vdred),#300000)"></div>
+        <div style="padding:9px 12px 9px 14px;display:flex;align-items:center;gap:12px">
+          <div style="flex:1"><div class="label" style="margin-bottom:4px">Innovación metodológica, analítica territorial y cierre técnico</div><div class="bar-wrap"><div class="bar-fill" style="--w:11.25%;background:linear-gradient(90deg,var(--vdred),#300000)"><span>11,25%</span></div></div></div>
+          <div style="font-family:var(--H);font-weight:700;font-size:clamp(13px,1.5vw,18px);color:var(--vdred);text-align:right;min-width:150px">$233.503.425</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S6 HAB FINANCIEROS ══════ -->
+<div class="slide" id="s6">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">4. Requisitos Habilitantes Financieros</div>
+  <div class="content">
+    <div class="banner warn anim-up">⚠ El incumplimiento de CUALQUIER indicador inhabilita la propuesta · RUP vigente y en firme con corte al 31/12/2025 · Ley 1150/2007 Art. 5°</div>
+    <div class="g2 anim-up" style="flex:1">
+      <div class="card"><div class="card-hd r">Índice de Liquidez</div><div class="card-body"><p class="bsm italic">Activo Corriente / Pasivo Corriente</p><div class="stat r" style="margin:8px 0;padding:10px;border-radius:4px"><span style="font-family:var(--H);font-weight:700;font-size:clamp(20px,3vw,34px)">≥ 1,42 veces</span></div><p class="bmd">Mide la capacidad de cumplir obligaciones de corto plazo. A mayor índice, menor riesgo de incumplimiento.</p></div></div>
+      <div class="card"><div class="card-hd d">Índice de Endeudamiento</div><div class="card-body"><p class="bsm italic">Pasivo Total / Activo Total</p><div class="stat d" style="margin:8px 0;padding:10px;border-radius:4px"><span style="font-family:var(--H);font-weight:700;font-size:clamp(20px,3vw,34px)">≤ 58%</span></div><p class="bmd">Mide el grado de endeudamiento en la estructura de financiación. A mayor índice, mayor riesgo.</p></div></div>
+      <div class="card"><div class="card-hd r">Razón de Cobertura de Intereses</div><div class="card-body"><p class="bsm italic">Utilidad Operacional / Gastos de Interés</p><div class="stat r" style="margin:8px 0;padding:10px;border-radius:4px"><span style="font-family:var(--H);font-weight:700;font-size:clamp(16px,2.4vw,28px)">≥ 1,24 veces o Indeterminado</span></div><p class="bmd">Si gastos de interés = 0: cumple, salvo utilidad operacional negativa. Consorcios: por integrante.</p></div></div>
+      <div class="card"><div class="card-hd d">Capital de Trabajo</div><div class="card-body"><p class="bsm italic">Activo Corriente − Pasivo Corriente</p><div class="stat d" style="margin:8px 0;padding:10px;border-radius:4px"><span style="font-family:var(--H);font-weight:700;font-size:clamp(16px,2.4vw,28px)">≥ 50% Presupuesto Oficial</span></div><p class="bmd">Garantiza liquidez operativa proporcional al objeto, plazo y forma de pago del contrato.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S7 HAB TÉCNICOS ══════ -->
+<div class="slide" id="s7">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">5. Requisitos Habilitantes Técnicos – Experiencia</div>
+  <div class="content">
+    <div class="banner red anim-up">Máx. 4 contratos ejecutados/terminados/liquidados · Sumatoria ≥ 100% del presupuesto oficial · Objeto: fortalecimiento, asistencia técnica o formación a unidades productivas</div>
+    <div class="row anim-up" style="flex:1;gap:12px">
+      <div style="flex:0 0 46%;display:flex;flex-direction:column">
+        <div class="card" style="flex:1">
+          <div class="card-hd r">TABLA 1 – Obligatorios (los 3)</div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:7px;padding:10px">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px;background:#FFF9F9;border:1px solid #FFE0E0;border-radius:4px"><span class="chip">80101500</span><span class="bmd">Consultoría de gestión empresarial y corporativa</span></div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px;background:#FFF9F9;border:1px solid #FFE0E0;border-radius:4px"><span class="chip">80141900</span><span class="bmd">Ferias y exposiciones</span></div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px;background:#FFF9F9;border:1px solid #FFE0E0;border-radius:4px"><span class="chip">77101700</span><span class="bmd">Servicios de asesoramiento ambiental</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <div class="card" style="flex:1">
+          <div class="card-hd d">TABLA 2 – Complementarios (mín. 2 de 10)</div>
+          <div class="card-body" style="padding:8px">
+            <div class="g2" style="gap:5px">
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">80161500</span><span class="bsm">Apoyo a la gestión</span></div>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">80111500</span><span class="bsm">Desarrollo de RRHH</span></div>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">80141500</span><span class="bsm">Estudio de mercado</span></div>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">86121800</span><span class="bsm">Escuelas profesionales</span></div>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">80101600</span><span class="bsm">Gestión de proyectos</span></div>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">86111600</span><span class="bsm">Educación de adultos</span></div>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">10151500</span><span class="bsm">Semillas y plántulas</span></div>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">70141700</span><span class="bsm">Manejo de cultivos</span></div>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">70131700</span><span class="bsm">Manejo tierra y suelo</span></div>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 7px;background:#F9F9F9;border:1px solid #EEE;border-radius:3px"><span class="chip" style="font-size:9px">27112000</span><span class="bsm">Herramientas agrícolas</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S8 ESTRUCTURA ══════ -->
+<div class="slide" id="s8">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">6. Estructura del Proyecto – 5 Componentes</div>
+  <div class="content">
+    <div class="g5 anim-up" style="flex:1">
+      <div class="card"><div class="card-hd r">COMP. 1<br>Alistamiento</div><div class="card-body"><div class="di"><div class="di-dot r" style="background:var(--red)"></div><span class="bmd">Documentación técnica y plan de trabajo</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Conformación Comité Técnico</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Presentaciones públicas JAL + ciudadanía</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Protocolos de convocatoria</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Domicilio operativo en Bogotá</span></div></div></div>
+      <div class="card"><div class="card-hd d">COMP. 2<br>Convocatoria</div><div class="card-body"><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Difusión territorial urbana y rural</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Formulario digital + atención presencial</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">500 inscritos → 170 seleccionados</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Selección por puntaje + orden llegada</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Gestores territoriales en ruralidad</span></div></div></div>
+      <div class="card"><div class="card-hd r">COMP. 3<br>Ejecución</div><div class="card-body"><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Diagnóstico 360 (45 días post-cierre)</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Formación: 48h urbano / 52h rural</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">4 Ruedas Negocios + 2 Ferias</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Capitalización $6.5M/UP</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Tablero Inteligencia Económica</span></div></div></div>
+      <div class="card"><div class="card-hd d">COMP. 4<br>Evaluación y Cierre</div><div class="card-body"><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Evaluación técnica mensual</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Informe final técnico y financiero</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Base maestra de beneficiarios</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Sistematización lecciones</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Transferencia Tablero IE al FDL</span></div></div></div>
+      <div class="card"><div class="card-hd v">COMP. 5<br>Políticas Públicas</div><div class="card-body"><div class="di"><div class="di-dot" style="background:var(--vdred)"></div><span class="bmd">PDL 2025-2028 / PDD 2024-2027</span></div><div class="di"><div class="di-dot" style="background:var(--vdred)"></div><span class="bmd">Acuerdo Distrital 789 de 2020</span></div><div class="di"><div class="di-dot" style="background:var(--vdred)"></div><span class="bmd">Decreto 878/2023 planeación</span></div><div class="di"><div class="di-dot" style="background:var(--vdred)"></div><span class="bmd">Presupuestos Participativos</span></div><div class="di"><div class="di-dot" style="background:var(--vdred)"></div><span class="bmd">Fichas de producto PP</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S9 DIAGNÓSTICO ══════ -->
+<div class="slide" id="s9">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">7. Diagnóstico Integral – Pasaporte Empresarial 360</div>
+  <div class="content">
+    <div class="banner red anim-up">Instrumento unificado para las 170 UP · Entrega máxima: 45 días post-cierre · Score de madurez + brechas priorizadas + ruta individual</div>
+    <div class="g2 anim-up" style="flex:1;gap:12px">
+      <div class="card"><div class="card-hd r">Entorno Urbano – 150 Unidades</div><div class="card-body" style="display:flex;flex-direction:column;gap:4px"><div class="di"><div class="di-dot" style="background:var(--red)"></div><div><strong class="bmd">Gestión y modelo de negocio</strong><p class="bsm">Lógica de valor, segmentación y propuesta comercial</p></div></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><div><strong class="bmd">Costos y finanzas</strong><p class="bsm">Flujo de caja, estructura de costos y punto de equilibrio</p></div></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><div><strong class="bmd">Formalización</strong><p class="bsm">Estado legal, tributario y requisitos de cumplimiento</p></div></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><div><strong class="bmd">Comercialización y canales</strong><p class="bsm">Estrategia de venta, canales activos y clientes potenciales</p></div></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><div><strong class="bmd">Tracción comercial</strong><p class="bsm">Evidencia de ventas, pilotos y demanda real validada</p></div></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><div><strong class="bmd">Proyección de crecimiento</strong><p class="bsm">Capacidad de escalar o acceder a mercados formales</p></div></div></div></div>
+      <div class="card"><div class="card-hd d">Entorno Rural – 20 Unidades</div><div class="card-body" style="display:flex;flex-direction:column;gap:4px"><div class="di"><div class="di-dot" style="background:var(--dred)"></div><div><strong class="bmd">Diagnóstico socio-productivo</strong><p class="bsm">Realizado en territorio con visita en predio</p></div></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><div><strong class="bmd">Prácticas productivas y uso del suelo</strong><p class="bsm">Manejo agrícola/pecuario y uso actual del predio</p></div></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><div><strong class="bmd">Organización productiva</strong><p class="bsm">Estructura del trabajo y capacidad de gestión</p></div></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><div><strong class="bmd">Cadena corta de comercialización</strong><p class="bsm">Canales actuales y acceso a mercados locales</p></div></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><div><strong class="bmd">Condiciones ambientales del predio</strong><p class="bsm">Uso sostenible del suelo, agua y gestión de residuos</p></div></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><div><strong class="bmd">Brechas productivas y comerciales</strong><p class="bsm">Identificación de cuellos de botella y acciones de mejora</p></div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S10 FORMACIÓN URBANA ══════ -->
+<div class="slide" id="s10">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">8. Formación Aplicada – Ruta Urbana (48 Horas)</div>
+  <div class="content">
+    <div class="banner light anim-up">6 módulos obligatorios · 70% presencial / 30% virtual · 150 beneficiarios · 6–8 semanas · Todos los entregables son verificables y exigibles contractualmente</div>
+    <div class="g3 anim-up" style="flex:1">
+      <div class="card"><div class="card-hd r" style="justify-content:space-between"><span>M1 · Modelo de Negocio</span><span class="badge gold">8h</span></div><div class="card-body"><p class="bmd">Propuesta de valor, segmentación de clientes y modelo de negocio aplicado.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Pasaporte empresarial ajustado</p></div></div>
+      <div class="card"><div class="card-hd d" style="justify-content:space-between"><span>M2 · Finanzas y Costos</span><span class="badge gold">8h</span></div><div class="card-body"><p class="bmd">Flujo de caja, estructura de costos y punto de equilibrio aplicado al negocio.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Estructura financiera básica</p></div></div>
+      <div class="card"><div class="card-hd r" style="justify-content:space-between"><span>M3 · Formalización</span><span class="badge gold">6h</span></div><div class="card-body"><p class="bmd">Requisitos cumplidos y rutas de avance hacia la formalización progresiva.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Lista de chequeo firmada</p></div></div>
+      <div class="card"><div class="card-hd d" style="justify-content:space-between"><span>M4 · Comercialización</span><span class="badge gold">10h</span></div><div class="card-body"><p class="bmd">Canales de venta, clientes objetivo y acciones concretas de activación.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Plan de activación comercial</p></div></div>
+      <div class="card"><div class="card-hd r" style="justify-content:space-between"><span>M5 · Productividad</span><span class="badge gold">8h</span></div><div class="card-body"><p class="bmd">Mejoras en procesos operativos, reducción de cuellos de botella y eficiencia.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Plan de mejora productiva</p></div></div>
+      <div class="card"><div class="card-hd d" style="justify-content:space-between"><span>M6 · Seguimiento</span><span class="badge gold">8h</span></div><div class="card-body"><p class="bmd">Registro de clientes, ventas y variables clave para el seguimiento del negocio.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Matriz de seguimiento</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S11 ESCUELA CAMPESINA ══════ -->
+<div class="slide" id="s11">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">9. Escuela Campesina – Formación Rural (52 Horas)</div>
+  <div class="content">
+    <div class="banner light anim-up">Presencial en territorio · Sala SUBATIC Chorrillos (Km. 7 Vía Cota) · 20 unidades rurales · Enfoque: observar → ejecutar → registrar</div>
+    <div class="g3 anim-up" style="flex:1">
+      <div class="card"><div class="card-hd r" style="justify-content:space-between"><span>M1 · Diagnóstico Rural</span><span class="badge gold">8h</span></div><div class="card-body"><p class="bmd">Diagnóstico socio-productivo en territorio e identificación de brechas.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Diagnóstico + plan fortalecimiento</p></div></div>
+      <div class="card"><div class="card-hd d" style="justify-content:space-between"><span>M2 · BPA Agrícolas</span><span class="badge gold">12h</span></div><div class="card-body"><p class="bmd">Buenas prácticas agrícolas y/o pecuarias con transferencia práctica en campo.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Evidencia adopción de prácticas</p></div></div>
+      <div class="card"><div class="card-hd r" style="justify-content:space-between"><span>M3 · Productividad Rural</span><span class="badge gold">8h</span></div><div class="card-body"><p class="bmd">Mapeo del proceso productivo e identificación de cuellos de botella en territorio.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Plan mejora productiva firmado</p></div></div>
+      <div class="card"><div class="card-hd d" style="justify-content:space-between"><span>M4 · Comercialización</span><span class="badge gold">8h</span></div><div class="card-body"><p class="bmd">Venta directa, circuitos cortos y validación de demanda en mercados campesinos.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Plan de salida al mercado</p></div></div>
+      <div class="card"><div class="card-hd r" style="justify-content:space-between"><span>M5 · Asociatividad</span><span class="badge gold">8h</span></div><div class="card-body"><p class="bmd">Organización campesina, acuerdos colectivos y acceso a programas institucionales.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Acta / acuerdo organizativo</p></div></div>
+      <div class="card"><div class="card-hd d" style="justify-content:space-between"><span>M6 · Sostenibilidad</span><span class="badge gold">8h</span></div><div class="card-body"><p class="bmd">Educación ambiental aplicada: suelo, agua, residuos y prácticas sostenibles en predio.</p><p class="bmd" style="margin-top:5px;color:var(--dred)"><strong>✓</strong> Registro acción sostenibilidad</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S12 HITOS ══════ -->
+<div class="slide" id="s12">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">10. Capitalización en Especie – Incentivos Productivos</div>
+  <div class="content">
+    <div class="banner dred anim-up"><strong style="color:var(--gold)">$6.500.000 por beneficiario · No reembolsable · 100% EN ESPECIE · Bien unitario máx. 2 SMMLV · Ingreso obligatorio al almacén del FDL</strong></div>
+    <div class="g5 anim-up" style="flex:1">
+      <div class="hito"><div class="hito-hd"><div class="hito-num">HITO 1</div><div class="hito-sub">Diagnóstico y Plan</div></div><div class="hito-body">Diagnóstico integral aplicado y plan de fortalecimiento individual validado con brechas priorizadas y soportes documentales completos.</div></div>
+      <div class="hito"><div class="hito-hd d"><div class="hito-num">HITO 2</div><div class="hito-sub">Proceso Formativo</div></div><div class="hito-body">Asistencia mínima requerida y entrega de todos los productos formativos por módulo (48h urbano / 52h rural).</div></div>
+      <div class="hito"><div class="hito-hd"><div class="hito-num">HITO 3</div><div class="hito-sub">Fortalecimiento</div></div><div class="hito-body">Avances verificables en mejoras productivas, organizativas, comerciales, financieras u operativas según entorno.</div></div>
+      <div class="hito"><div class="hito-hd d"><div class="hito-num">HITO 4</div><div class="hito-sub">Validación Comercial</div></div><div class="hito-body">Evidencia en ruedas de negocios, ferias campesinas, pilotos comerciales o intenciones de compra verificables.</div></div>
+      <div class="hito"><div class="hito-hd"><div class="hito-num">HITO 5</div><div class="hito-sub">Compromisos Doc.</div></div><div class="hito-body">Información entregada, actas firmadas, compromisos de uso del incentivo y soportes exigidos por el proyecto.</div></div>
+    </div>
+    <div class="banner light anim-up" style="margin-top:8px">Rubros financiables: capital de trabajo · herramientas · insumos · espacios de comercialización · publicidad digital · marca y empaque</div>
+  </div>
+</div>
+
+<!-- ══════ S13 ACTIVACIÓN ══════ -->
+<div class="slide" id="s13">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">11. Activación Comercial y Validación de Mercado</div>
+  <div class="content">
+    <div class="banner red anim-up">Condición PREVIA OBLIGATORIA para la capitalización · Valida el HITO 4: evidencia verificable de tracción comercial</div>
+    <div class="g2 anim-up" style="flex:1;gap:12px">
+      <div class="card"><div class="card-hd r">4 Ruedas de Negocios – Entorno Urbano</div><div class="card-body" style="display:flex;flex-direction:column;gap:4px"><p class="bmd" style="margin-bottom:4px"><strong>40 unidades productivas</strong> por rueda de negocios</p><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Mín. 10 empresas ancla / inversoras por evento</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Diseño de metodología de matchmaking</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Pre-registro de UP y empresas ancla confirmadas</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Programación de agenda de citas</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Operación: registro, control y moderación</span></div><div class="di"><div class="di-dot" style="background:var(--red)"></div><span class="bmd">Consolidación: citas, acuerdos e intenciones</span></div></div></div>
+      <div class="card"><div class="card-hd d">2 Ferias Campesinas – Entorno Rural</div><div class="card-body" style="display:flex;flex-direction:column;gap:4px"><p class="bmd" style="margin-bottom:4px"><strong>20 unidades productivas</strong> por feria campesina</p><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Planeación y operación técnica territorial</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Carpas 2×2 · mesas · sillas · señalización · sonido</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Mecanismo de evidencia: ventas / intención de compra</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Actas de realización y soportes documentados</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Transporte de equipos y coordinación logística</span></div><div class="di"><div class="di-dot" style="background:var(--dred)"></div><span class="bmd">Lugares en Suba (preferiblemente zona rural)</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S14 TABLERO ══════ -->
+<div class="slide" id="s14">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">12. Tablero Local de Inteligencia Económica</div>
+  <div class="content">
+    <div class="banner dred anim-up">Producto OBLIGATORIO de transferencia institucional al FDL · Aplicativo propio para consolidación, seguimiento, análisis y visualización</div>
+    <div class="g3 anim-up" style="flex:1">
+      <div class="card"><div class="card-hd r">Tipo de beneficiario</div><div class="card-body"><p class="bmd">Diferenciación urbano / rural para cada unidad productiva intervenida.</p></div></div>
+      <div class="card"><div class="card-hd d">Ubicación territorial</div><div class="card-body"><p class="bmd">Geolocalización de las 170 unidades productivas por UPL y sector.</p></div></div>
+      <div class="card"><div class="card-hd r">Sector económico</div><div class="card-body"><p class="bmd">Actividad productiva principal de cada beneficiario registrado.</p></div></div>
+      <div class="card"><div class="card-hd d">Score de madurez</div><div class="card-body"><p class="bmd">Pasaporte 360 (urbano) · Diagnóstico socio-productivo (rural).</p></div></div>
+      <div class="card"><div class="card-hd r">Avance en la ruta</div><div class="card-body"><p class="bmd">Estado actual de cada UP dentro del proceso de fortalecimiento.</p></div></div>
+      <div class="card"><div class="card-hd d">Validación comercial</div><div class="card-body"><p class="bmd">Resultados de activación de mercados por unidad productiva.</p></div></div>
+      <div class="card"><div class="card-hd r">Avances formalización</div><div class="card-body"><p class="bmd">Estado legal, RUT, Cámara de Comercio actualizada por UP.</p></div></div>
+      <div class="card"><div class="card-hd d">Alertas técnicas</div><div class="card-body"><p class="bmd">Rezagos, riesgos e inconsistencias detectadas en ejecución.</p></div></div>
+      <div class="card"><div class="card-hd r">Incentivo en especie</div><div class="card-body"><p class="bmd">Tipo, destino, valor y uso del incentivo asignado por UP.</p></div></div>
+    </div>
+    <div class="banner light anim-up" style="margin-top:8px">Requisitos: acceso supervisión y Alcaldía · trazabilidad · exportación formatos abiertos · instructivo básico de uso al cierre</div>
+  </div>
+</div>
+
+<!-- ══════ S15 TALENTO HUMANO ══════ -->
+<div class="slide" id="s15">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">13. Recurso Humano Requerido</div>
+  <div class="content">
+    <div class="banner light anim-up" style="margin-bottom:8px">Dedicación 100% · Bancarización obligatoria · Mín. 50% mujeres · Mín. 8% jóvenes 18–28 años (Ley 2119/2021) · Priorizar residentes en Suba</div>
+    <div class="anim-up" style="flex:1;overflow:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:clamp(9px,.88vw,11.5px)">
+        <thead><tr style="background:linear-gradient(135deg,var(--red),var(--dred));color:#fff;font-family:var(--H)"><th style="padding:8px 10px;text-align:left;font-weight:700">PERFIL</th><th style="padding:8px 6px;text-align:center;width:46px;font-weight:700">Cant.</th><th style="padding:8px 6px;text-align:center;width:50px;font-weight:700">Dur.</th><th style="padding:8px 10px;text-align:left;font-weight:700">FORMACIÓN Y EXPERIENCIA</th></tr></thead>
+        <tbody>
+          <tr style="background:#FBF5F5;border-bottom:1px solid #EEE"><td style="padding:7px 10px;border-left:4px solid var(--red);font-weight:600;color:var(--text)">Coordinador(a) General</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);font-weight:700;color:var(--red);font-size:16px">1</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);color:var(--muted)">10m</td><td style="padding:7px 10px;color:var(--muted)">Prof. esp. Adm./Eco./Ing./Dcho. + Esp. Gerencia Proyectos. <strong style="color:var(--dred)">3 años prof. | 2 años esp.</strong> coordinación proyectos de fortalecimiento empresarial o DEL.</td></tr>
+          <tr style="background:#FFF;border-bottom:1px solid #EEE"><td style="padding:7px 10px;border-left:4px solid var(--dred);font-weight:600;color:var(--text)">Prof. Seguimiento y Gestión Documental</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);font-weight:700;color:var(--red);font-size:16px">1</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);color:var(--muted)">8m</td><td style="padding:7px 10px;color:var(--muted)">Economía, Estadística, Ing., Adm. o Ciencia de Datos. <strong style="color:var(--dred)">2 años prof. | 1 año esp.</strong> sistemas M&amp;E, dashboards, tableros de control.</td></tr>
+          <tr style="background:#FBF5F5;border-bottom:1px solid #EEE"><td style="padding:7px 10px;border-left:4px solid var(--red);font-weight:600;color:var(--text)">Profesionales Acompañamiento Empresarial</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);font-weight:700;color:var(--red);font-size:16px">5</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);color:var(--muted)">8m</td><td style="padding:7px 10px;color:var(--muted)">Finanzas, Marketing, Productividad, Transformación Digital. <strong style="color:var(--dred)">2 años prof. | 1 año esp.</strong> asesoría directa a micro y pequeñas empresas.</td></tr>
+          <tr style="background:#FFF;border-bottom:1px solid #EEE"><td style="padding:7px 10px;border-left:4px solid var(--dred);font-weight:600;color:var(--text)">Prof. Acompañamiento Empresarial Rural</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);font-weight:700;color:var(--red);font-size:16px">1</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);color:var(--muted)">8m</td><td style="padding:7px 10px;color:var(--muted)">Adm., Eco., Desarrollo Rural, Agronomía o Agroindustria. <strong style="color:var(--dred)">2 años prof. | 1 año esp.</strong> asistencia técnica a unidades productivas rurales.</td></tr>
+          <tr style="background:#FBF5F5;border-bottom:1px solid #EEE"><td style="padding:7px 10px;border-left:4px solid var(--red);font-weight:600;color:var(--text)">Enlace Territorial de Ruralidad</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);font-weight:700;color:var(--red);font-size:16px">1</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);color:var(--muted)">8m</td><td style="padding:7px 10px;color:var(--muted)">Prof. o Tecnólogo en intervención rural / comercialización agroalimentaria. <strong style="color:var(--dred)">2 años prof. | 1 año esp.</strong> acompañamiento a productores rurales.</td></tr>
+          <tr style="background:#FFF"><td style="padding:7px 10px;border-left:4px solid var(--dred);font-weight:600;color:var(--text)">Gestores Territoriales Conv. y Permanencia</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);font-weight:700;color:var(--red);font-size:16px">3</td><td style="padding:7px 6px;text-align:center;font-family:var(--H);color:var(--muted)">2m</td><td style="padding:7px 10px;color:var(--muted)">Técnico/Tecnólogo en archivo o gestión documental. <strong style="color:var(--dred)">1 año laboral | 6 meses esp.</strong> atención al cliente, registro y seguimiento operativo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S16 RESULTADOS ══════ -->
+<div class="slide" id="s16">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">14. Resultados Esperados e Indicadores</div>
+  <div class="content">
+    <div class="banner light anim-up" style="margin-bottom:10px">Verificados mediante entregables obligatorios, Comité Técnico y Tablero de Inteligencia Económica</div>
+    <div class="g3 anim-up" style="flex:1">
+      <div class="card"><div class="card-hd r" style="flex-direction:column;align-items:center;padding:14px 8px"><span class="counter-big" data-target="170" data-suffix="">0</span><span style="font-size:11px;color:#ffcccc;margin-top:2px">UP diagnosticadas</span></div><div class="card-body"><p class="bmd">Pasaporte 360 (urbano) y diagnóstico socio-productivo (rural) con registro técnico completo.</p></div></div>
+      <div class="card"><div class="card-hd d" style="flex-direction:column;align-items:center;padding:14px 8px"><span class="counter-big" data-target="170" data-suffix="">0</span><span style="font-size:11px;color:#ffcccc;margin-top:2px">UP fortalecidas</span></div><div class="card-body"><p class="bmd">Ruta formativa, acompañamiento y activación comercial cumplidos. Habilitadas para capitalización.</p></div></div>
+      <div class="card"><div class="card-hd r" style="flex-direction:column;align-items:center;padding:14px 8px"><span class="counter-big" data-target="100" data-suffix="%">0</span><span style="font-size:11px;color:#ffcccc;margin-top:2px">Expedientes completos</span></div><div class="card-body"><p class="bmd">Trazabilidad documental de todas las actividades desarrolladas en ejecución del proyecto.</p></div></div>
+      <div class="card"><div class="card-hd d" style="flex-direction:column;align-items:center;padding:14px 8px"><span class="counter-big" data-target="75" data-prefix="≥" data-suffix="%">0</span><span style="font-size:11px;color:#ffcccc;margin-top:2px">Con validación comercial</span></div><div class="card-body"><p class="bmd">Evidencia verificable de activación de mercado o participación en escenarios de comercialización.</p></div></div>
+      <div class="card"><div class="card-hd r" style="flex-direction:column;align-items:center;padding:14px 8px"><span class="counter-big" data-target="65" data-prefix="≥" data-suffix="%">0</span><span style="font-size:11px;color:#ffcccc;margin-top:2px">Con mejora verificable</span></div><div class="card-body"><p class="bmd">Mejora en gestión, ventas, formalización, productividad u organización productiva.</p></div></div>
+      <div class="card"><div class="card-hd d" style="flex-direction:column;align-items:center;padding:14px 8px"><span class="counter-big" data-target="85" data-prefix="≥" data-suffix="%">0</span><span style="font-size:11px;color:#ffcccc;margin-top:2px">Satisfacción beneficiarios</span></div><div class="card-body"><p class="bmd">Medida por instrumento de evaluación al cierre del proceso de fortalecimiento y acompañamiento.</p></div></div>
+    </div>
+    <div class="banner red anim-up" style="margin-top:8px">+ Tablero Local de Inteligencia Económica entregado como producto de transferencia institucional al FDL de Suba</div>
+  </div>
+</div>
+
+<!-- ══════ S17 FACTORES PONDERABLES ══════ -->
+<div class="slide" id="s17">
+  <div class="bg-grid"></div><div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="slide-title">15. Factores Ponderables Adicionales</div>
+  <div class="content">
+    <div class="banner dred anim-up">Servicios adicionales SIN COSTO · Puntaje máximo: <strong style="color:var(--gold)">37 puntos</strong> · Puntaje se asigna por combinación COMPLETA de eventos ofertados</div>
+    <div class="g3 anim-up" style="flex:1;gap:10px">
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div style="background:linear-gradient(135deg,var(--red),var(--dred));padding:14px;border-radius:6px;text-align:center;box-shadow:0 4px 16px rgba(204,0,0,.4)"><div style="font-family:var(--H);font-weight:700;font-size:clamp(30px,5.5vw,54px);color:#fff;line-height:1">37 PTS</div><div style="font-size:11px;color:#ffcccc;margin-top:4px">Tres eventos sin costo</div></div>
+        <div class="card" style="flex:1"><div class="card-hd r" style="font-size:11px">Gala de Graduación (170 UP)</div><div class="card-body"><p class="bsm">Auditorio mín. 200 personas · presentador · 5 logísticos · 3 agrupaciones artísticas de Suba ×15min · 170 diplomas Kimberly 220gr</p></div></div>
+        <div class="card" style="flex:1"><div class="card-hd r" style="font-size:11px">Feria Itinerante Rural (20 UP)</div><div class="card-body"><p class="bsm">Logística Anexo Técnico §3.6 + transporte ida-vuelta de productos desde ruralidad hasta lugar de feria</p></div></div>
+        <div class="card" style="flex:1"><div class="card-hd r" style="font-size:11px">Rueda de Negocios Adicional (40 UP)</div><div class="card-body"><p class="bsm">Logística Anexo Técnico §3.6 entorno urbano: matchmaking, empresas ancla, agenda de citas</p></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div style="background:linear-gradient(135deg,var(--dred),var(--vdred));padding:14px;border-radius:6px;text-align:center;box-shadow:0 4px 16px rgba(139,0,0,.4)"><div style="font-family:var(--H);font-weight:700;font-size:clamp(30px,5.5vw,54px);color:#fff;line-height:1">20 PTS</div><div style="font-size:11px;color:#ffcccc;margin-top:4px">Dos eventos sin costo</div></div>
+        <div class="card" style="flex:1"><div class="card-hd d" style="font-size:11px">Gala de Graduación (170 UP)</div><div class="card-body"><p class="bsm">Auditorio mín. 200 personas · presentador · 5 logísticos · 3 agrupaciones artísticas de Suba ×15min · 170 diplomas Kimberly 220gr</p></div></div>
+        <div class="card" style="flex:1"><div class="card-hd d" style="font-size:11px">Feria Itinerante Rural (20 UP)</div><div class="card-body"><p class="bsm">Logística Anexo Técnico §3.6 + transporte ida-vuelta de productos desde ruralidad hasta lugar de feria</p></div></div>
+        <div style="background:#F0F0F0;border:1.5px dashed #CCC;border-radius:6px;flex:1;display:flex;align-items:center;justify-content:center"><span style="color:#AAA;font-family:var(--H);font-size:12px;letter-spacing:.5px">No incluye Rueda de Negocios</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div style="background:linear-gradient(135deg,var(--vdred),#300000);padding:14px;border-radius:6px;text-align:center;box-shadow:0 4px 16px rgba(74,0,0,.4)"><div style="font-family:var(--H);font-weight:700;font-size:clamp(30px,5.5vw,54px);color:#fff;line-height:1">10 PTS</div><div style="font-size:11px;color:#ffcccc;margin-top:4px">Un evento sin costo</div></div>
+        <div class="card" style="flex:1"><div class="card-hd v" style="font-size:11px">Gala de Graduación (170 UP)</div><div class="card-body"><p class="bsm">Auditorio mín. 200 personas · presentador · 5 logísticos · 3 agrupaciones artísticas de Suba ×15min · 170 diplomas Kimberly 220gr</p></div></div>
+        <div style="background:#F0F0F0;border:1.5px dashed #CCC;border-radius:6px;flex:1;display:flex;align-items:center;justify-content:center"><span style="color:#AAA;font-family:var(--H);font-size:12px;letter-spacing:.5px">No incluye Feria Rural</span></div>
+        <div style="background:#F0F0F0;border:1.5px dashed #CCC;border-radius:6px;flex:1;display:flex;align-items:center;justify-content:center"><span style="color:#AAA;font-family:var(--H);font-size:12px;letter-spacing:.5px">No incluye Rueda de Negocios</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ S18 CIERRE ══════ -->
+<div class="slide" id="s18">
+  <div class="bg-grid" style="background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px)"></div>
+  <div class="float-circle" style="width:600px;height:600px;top:-200px;left:50%;transform:translateX(-50%);animation-duration:80s;border-color:rgba(204,0,0,.08)"></div>
+  <div class="deco"></div>
+  <div class="top-stripe"></div>
+  <div class="c-inner">
+    <div class="c-word">GRACIAS</div>
+    <div class="c-sub">Alcaldía Local de Suba · Fondo de Desarrollo Local</div>
+    <div class="c-chips">
+      <div class="c-chip">Proyecto 2534</div>
+      <div class="c-chip">PDL 2025–2028</div>
+      <div class="c-chip">$2.075.586.000</div>
+      <div class="c-chip">170 Unidades Productivas</div>
+      <div class="c-chip">10 meses · Vigencia 2026</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- ══ NAV ══ -->
+<div id="nav">
+  <button class="nbtn" id="prevBtn">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <div id="counter">1 / 18</div>
+  <button class="nbtn" id="nextBtn">&#8594;</button>
+  <button id="fullbtn" title="Pantalla completa (F)" style="color:rgba(255,255,255,.5);background:none;border:none;cursor:pointer;font-size:14px;padding:4px;transition:.2s" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.5)'">⛶</button>
+</div>
+
+<script>
+/* ── DECK ENGINE ── */
+const slides = document.querySelectorAll('.slide');
+const dotsEl  = document.getElementById('dots');
+const counter = document.getElementById('counter');
+const progress= document.getElementById('progress');
+let cur = 0, locked = false;
+const N = slides.length;
+
+/* dots */
+for(let i=0;i<N;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' on':'');
+  d.onclick=()=>go(i);
+  dotsEl.appendChild(d);
+}
+
+function go(n){
+  if(locked) return;
+  locked = true;
+  const prev = cur;
+  slides[prev].classList.add('exit');
+  dotsEl.children[prev].classList.remove('on');
+  cur = ((n%N)+N)%N;
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('on');
+  counter.textContent=(cur+1)+' / '+N;
+  progress.style.width=((cur+1)/N*100)+'%';
+  setTimeout(()=>{
+    slides[prev].classList.remove('active','exit');
+    locked = false;
+    runAnimations(cur);
+  }, 520);
+}
+
+/* ── COUNTER ANIMATION ── */
+function animateCounter(el){
+  const target = +el.dataset.target;
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const duration = 1200;
+  const start = performance.now();
+  function step(ts){
+    const p = Math.min((ts-start)/duration,1);
+    const ease = 1-Math.pow(1-p,3);
+    const val = Math.round(ease*target);
+    el.textContent = prefix + val + suffix;
+    if(p<1) requestAnimationFrame(step);
+    else el.textContent = prefix + target + suffix;
+  }
+  requestAnimationFrame(step);
+}
+
+function runAnimations(idx){
+  const slide = slides[idx];
+  /* number counters (stat boxes) */
+  slide.querySelectorAll('.counter').forEach(el=>{
+    animateCounter(el);
+  });
+  /* big counters (results slide) */
+  slide.querySelectorAll('.counter-big').forEach(el=>{
+    animateCounter(el);
+  });
+  /* bar fills */
+  slide.querySelectorAll('.bar-fill').forEach(b=>{
+    /* reset then trigger */
+    b.style.transition='none';
+    b.style.width='0';
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        b.style.transition='width 1.2s cubic-bezier(.4,0,.2,1)';
+        b.style.width=b.style.getPropertyValue('--w')||b.dataset.w||'0%';
+      });
+    });
+  });
+}
+
+/* init first slide */
+slides[0].classList.add('active');
+progress.style.width=((1)/N*100)+'%';
+setTimeout(()=>runAnimations(0), 400);
+
+/* ── CONTROLS ── */
+document.getElementById('prevBtn').onclick=()=>go(cur-1);
+document.getElementById('nextBtn').onclick=()=>go(cur+1);
+document.getElementById('fullbtn').onclick=()=>{
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+};
+
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(e.key.toLowerCase()==='f') document.getElementById('fullbtn').click();
+});
+
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>50) go(dx<0?cur+1:cur-1);
+},{passive:true});
+
+/* click to advance (skip nav) */
+document.getElementById('deck').addEventListener('click',e=>{
+  if(!e.target.closest('#nav')) go(cur+1);
+});
+
+/* counter-big style */
+const st = document.createElement('style');
+st.textContent=`.counter-big{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(30px,5.5vw,58px);color:#fff;line-height:1;letter-spacing:-1px;display:block}`;
+document.head.appendChild(st);
+</script>
+</body>
+</html>
